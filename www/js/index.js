@@ -97,11 +97,7 @@ function closeBrowser() {
 // Função para LER QRCode
 function lerQRCodeContato() {
     cordova.plugins.barcodeScanner.scan(function (result) {
-        var qrcode = result.text;
-        if(qrcode.indexOf('-') != -1){
-            qrcode = qrcode.split('-');
-            qrcode = qrcode[1];
-        }
+        var qrcode = AppUtils.parseQrCode(result.text);
         if (qrcode != undefined && qrcode != "") {
             localStorage.setItem('ultQrCodeLido', qrcode);
         }        
