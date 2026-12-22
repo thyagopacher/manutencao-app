@@ -30,7 +30,7 @@ and open the template in the editor.
                     <textarea rows="10" class="form-control" name="mensagem" id="mensagem" placeholder="Digite o mensagem" required maxlength="200"></textarea>
                 </div>
                 <div class="form-group">
-                    <label>Imagem</label>
+                    <label>Prioridade</label><select class="form-control" name="prioridade" id="prioridade"><option value="baixa">Baixa</option><option value="media" selected>Média</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></div><div class="form-group"><label>Imagem</label>
                     <img class="form-control" onclick="capturePhoto();" id="imagem_captura" style="width: 180px;margin: 30px 0px 10px 55px;cursor: pointer;height: auto;" src="img/camera.png" alt="Tirar foto"/>
                 </div>
                 <div class="form-group">
@@ -46,6 +46,7 @@ and open the template in the editor.
 
         <script type="text/javascript" src="js/jquery-ui.min.js"></script>
                 <script type="text/javascript" src="js/app-utils.js"></script>
+        <script type="text/javascript" src="js/historico.js"></script>
         <script type="text/javascript" src="js/index.js"></script>
         <script type="text/javascript" src="js/sweetalert.min.js"></script>        
         <script type="text/javascript">

@@ -65,26 +65,27 @@ function confirmarMsg() {
     swal("Contato", 'E-mail enviado com sucesso', "success");
 }
 
-function enviarContato() {
-    if ($("#mensagem").val() == "") {
-        swal("Atenção", "Não pode enviar sem mensagem!", "info");
-    } else {
-        $.ajax({
-            url: "https://manutencaoqrcode.gestccon.com.br/control/ContatoAPPJSON.php",
-            type: "POST",
-            data: $("#fcontato").serialize(),
-            dataType: 'json',
-            success: function (data, textStatus, jqXHR) {
-                if (data.situacao) {
-                    confirmarMsg();
-                    setTimeout('closeBrowser();', 1500);
-                } else {
-                    swal("Erro", data.mensagem, "error");
-                }
-            }, msgErro
-        });
-    }
-}
+function dadosContato(){return{mensagem:$("#mensagem").val(),qrcode:$("#qrcode").val(),
+codpessoa:$("#codpessoa").val(),imagem:$("#imagem").val(),
+prioridade:$("#prioridade").length?$("#prioridade").val():"media"};}
+function enviarChamado(chamado,aoTerminar){$.ajax({
+url:"https://manutencaoqrcode.gestccon.com.br/control/ContatoAPPJSON.php",type:"POST",
+data:$.param(chamado),dataType:'json',
+success:function(data){if(data.situacao){HistoricoChamados.atualizar(chamado.id,{status:"enviado"});
+if(aoTerminar)aoTerminar(true);}else{HistoricoChamados.atualizar(chamado.id,{status:"erro",tentativas:(chamado.tentativas||0)+1});
+swal("Erro",data.mensagem,"error");if(aoTerminar)aoTerminar(false);}},
+error:function(){HistoricoChamados.atualizar(chamado.id,{status:"pendente",tentativas:(chamado.tentativas||0)+1});
+if(aoTerminar)aoTerminar(false);}});}
+function reenviarPendentes(){if(!navigator.onLine||typeof HistoricoChamados==="undefined")return;
+AppUtils.pendentes(HistoricoChamados.ler()).forEach(function(c){enviarChamado(c);});}
+window.addEventListener("online",reenviarPendentes);
+document.addEventListener("deviceready",reenviarPendentes,false);
+function enviarContato(){var dados=dadosContato();var erro=AppUtils.validateContato(dados);
+if(erro){swal("Atenção",erro,"info");return;}
+var chamado=HistoricoChamados.adicionar(AppUtils.criarChamado(dados));
+if(!navigator.onLine){swal("Sem conexão","Chamado salvo no histórico e será enviado quando a rede voltar.","info");return;}
+enviarChamado(chamado,function(ok){if(ok){confirmarMsg();setTimeout('closeBrowser();',1500);}
+else{swal("Atenção","Não foi possível enviar agora. O chamado ficou pendente no histórico para reenvio.","info");}});}
 
 function closeBrowser() {
     if (history.length == 1) {
