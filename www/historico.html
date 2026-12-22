@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><title>Histórico de chamados</title><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+<meta name="theme-color" content="#357CA8"></head>
+<body><div class="container">
+<h3>Histórico de chamados</h3>
+<div class="form-group"><input id="busca" class="form-control" placeholder="Buscar por mensagem, QR code ou id"></div>
+<div class="form-group"><select id="filtroStatus" class="form-control">
+<option value="">Todos os status</option><option value="pendente">Pendente</option>
+<option value="enviado">Enviado</option><option value="erro">Erro</option></select></div>
+<div class="form-group"><select id="filtroPrioridade" class="form-control">
+<option value="">Todas as prioridades</option><option value="baixa">Baixa</option>
+<option value="media">Média</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></div>
+<button id="exportar" class="btn btn-default">Exportar CSV</button>
+<button id="reenviar" class="btn btn-info">Reenviar pendentes</button>
+<div id="lista" style="margin-top:15px"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script src="js/app-utils.js"></script><script src="js/historico.js"></script><script src="js/index.js"></script>
+<script>
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(){
+  var lista=AppUtils.filtrarHistorico(HistoricoChamados.ler(),{termo:$('#busca').val(),status:$('#filtroStatus').val(),prioridade:$('#filtroPrioridade').val()});
+  $('#lista').html(lista.length?lista.map(function(c){
+    return '<div class="panel panel-default"><div class="panel-body"><b>'+esc(c.prioridade)+'</b> · '+esc(c.status)+' · '+esc(c.criadoEm)+'<br>QR: '+esc(c.qrcode)+'<br>'+esc(c.mensagem)+'</div></div>';
+  }).join(''):'<p>Nenhum chamado encontrado.</p>');
+}
+$('#busca,#filtroStatus,#filtroPrioridade').on('input change',render);
+$('#reenviar').on('click',function(){reenviarPendentes();setTimeout(render,1000);});
+$('#exportar').on('click',function(){
+  var csv=AppUtils.historicoParaCsv(HistoricoChamados.ler());
+  var a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='historico-chamados.csv';a.click();
+});
+render();
+</script></body></html>

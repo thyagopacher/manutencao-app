@@ -5,12 +5,10 @@
  * @param {string} senha 
  * */
 function loginApp(email, senha) {
-    if (email == null || email == "") {
-        swal("Atenção", "Por favor preencha e-mail!", "info");
-    } else if (senha == null || senha == "") {
-        swal("Atenção", "Por favor preencha senha!", "info");
-    } else if (email != null && email != ""
-            && senha != null && senha != "") {
+    var erroValidacao = AppUtils.validateLogin(email, senha);
+    if (erroValidacao) {
+        swal("Atenção", erroValidacao, "info");
+    } else {
         $.ajax({
             url: "https://manutencaoqrcode.gestccon.com.br/control/LoginAPP.php",
             type: "POST",
